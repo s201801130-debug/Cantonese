@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cantonese Lesson & Pronunciation</title>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; background: #f8fafc; color: #0f172a; }
+
+    /* Canva-style scroll reveal animation */
+    .reveal { opacity: 0; transform: translateY(32px) scale(0.98); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+    .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+    .canva-img { width: 100%; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); margin-bottom: 20px; display: block; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; position: sticky; top: 12px; z-index: 10; background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(8px); padding: 8px 0; }
+    .tab { flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; font-size: 0.95rem; transition: all 0.2s; }
+    .tab.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+
+    .card { background: #fff; padding: 28px 24px; border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,0.06); text-align: center; }
+    .badge { display: inline-block; background: #e0e7ff; color: #1d4ed8; font-weight: 700; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; margin-bottom: 10px; }
+    .cantonese { font-size: 1.85rem; font-weight: 700; margin: 12px 0; line-height: 1.45; }
+    .jyutping { font-size: 1.05rem; color: #2563eb; margin-bottom: 6px; }
+    .meaning { color: #64748b; font-size: 0.95rem; margin-bottom: 22px; }
+
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    button.action { border: none; padding: 12px 20px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: transform 0.15s; }
+    button.action:active { transform: scale(0.97); }
+    .listen-btn { background: #e2e8f0; color: #0f172a; }
+    .mic-btn { background: #2563eb; color: #fff; }
+    .mic-btn.recording { background: #dc2626; }
+
+    .nav-row { display: flex; justify-content: space-between; margin-top: 22px; }
+    .nav-btn { background: #0f172a; color: #fff; border: none; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .result { margin-top: 18px; padding: 14px; border-radius: 10px; background: #f1f5f9; min-height: 44px; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <!-- Top Canva Header Banner (auto-hides if banner.png is not uploaded) -->
+  <img src="banner.png" alt="Lesson Banner" class="canva-img reveal" onerror="this.style.display='none'" />
+
+  <!-- Sticky Topic Tabs -->
+  <div class="tabs reveal" id="tabs"></div>
+
+  <!-- Topic-Specific Canva Slide Image (auto-hides if slide PNG is not uploaded) -->
+  <img id="topicSlide" src="weather-slide.png" alt="Topic Slide" class="canva-img reveal" onerror="this.style.display='none'" />
+
+  <!-- Interactive Cantonese Speaking & Listening Card -->
+  <div class="card reveal">
+    <div class="badge" id="speaker">Speaker A</div>
+    <div id="progress" style="font-size: 0.85rem; color: #64748b;">Line 1 of 3</div>
+    <div class="cantonese" id="phrase"></div>
+    <div class="jyutping" id="jyutping"></div>
+    <div class="meaning" id="meaning"></div>
+
+    <div class="controls">
+      <button class="action listen-btn" onclick="speakPhrase()">🔊 Hear Audio</button>
+      <button class="action mic-btn" id="micBtn" onclick="startListening()">🎤 Practice Speaking</button>
+    </div>
+
+    <div class="result" id="result">Tap "Practice Speaking" and read the line aloud.</div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="prevLine()">← Previous</button>
+      <button class="nav-btn" onclick="nextLine()">Next Line →</button>
+    </div>
+  </div>
+
+  <script>
+    const lessons = {
+      "Weather": {
+        image: "weather-slide.png",
+        lines: [
+          { speaker: "A", text: "今日天氣好凍啊。", jyutping: "gam1 jat6 tin1 hei3 hou2 dung3 aa3", meaning: "The weather is so cold today." },
+          { speaker: "B", text: "係呀係呀，記得著多件外套，唔好凍親啊！", jyutping: "hai6 aa3 hai6 aa3, gei3 dak1 zoek3 do1 gin6 ngoi6 tou3, m4 hou2 dung3 can1 aa3", meaning: "Yes, remember to wear an extra jacket, don't catch a cold!" },
+          { speaker: "A", text: "唔該晒，你都係呀！", jyutping: "m4 goi1 saai3, nei5 dou1 hai6 aa3", meaning: "Thank you very much, you too!" }
+        ]
+      },
+      "Asking for directions": {
+        image: "directions-slide.png",
+        lines: [
+          { speaker: "A", text: "唔好意思打擾你", jyutping: "m4 hou2 ji3 si3 daa2 jiu2 nei5", meaning: "Excuse me for bothering you." },
+          { speaker: "B", text: "你好你好，有咩事啊？", jyutping: "nei5 hou2 nei5 hou2, jau5 me1 si6 aa3", meaning: "Hello, what's the matter / how can I help?" },
+          { speaker: "A", text: "請問你知唔知旺角站點行？我唔識路。", jyutping: "ceng2 man6 nei5 zi1 m4 zi1 wong6 gok3 zaam6 dim2 haang4? ngo5 m4 sik1 lou6", meaning: "Excuse me, do you know how to get to Mong Kok Station? I don't know the way." },
+          { speaker: "B", text: "我知啊，首先你直行，之後再轉左，就到終點啦。", jyutping: "ngo5 zi1 aa3, sau2 sin1 nei5 zik6 haang4, zi1 hau6 zoi3 zyun3 zo2, zau6 dou3 zung1 dim2 laa1", meaning: "I know! First walk straight, then turn left, and you'll reach the destination." },
+          { speaker: "A", text: "唔該晒！", jyutping: "m4 goi1 saai3", meaning: "Thank you very much!" },
+          { speaker: "B", text: "唔使客氣！", jyutping: "m4 sai2 haak3 hei3", meaning: "You're welcome!" }
+        ]
+      },
+      "Cha chaan teng ordering": {
+        image: "chachaanteng-slide.png",
+        lines: [
+          { speaker: "A", text: "早晨！你哋今日想食啲咩啊？", jyutping: "zou2 san4! nei5 dei6 gam1 jat6 soeng2 sik6 di1 me1 aa3", meaning: "Good morning! What would you all like to eat today?" },
+          { speaker: "B", text: "你哋有咩餐啊？", jyutping: "nei5 dei6 jau5 me1 caan1 aa3", meaning: "What sets / meals do you have?" },
+          { speaker: "A", text: "我哋有菠蘿包，燒鵝，叉燒，點心，乾炒牛河，等等，你想點咩？", jyutping: "ngo5 dei6 jau5 bo1 lo4 baau1, siu1 ngo2, caa1 siu1, dim2 sam1, gon1 caau2 ngau4 ho2, dang2 dang2, nei5 soeng2 dim2 me1", meaning: "We have pineapple buns, roast goose, char siu, dim sum, beef chow fun, etc. What would you like to order?" },
+          { speaker: "B", text: "我鍾意乾炒牛河，請問幾多蚊？", jyutping: "ngo5 zung1 ji3 gon1 caau2 ngau4 ho2, ceng2 man6 gei2 do1 man1", meaning: "I like beef chow fun, excuse me how much is it?" },
+          { speaker: "A", text: "60蚊，依家即刻上！", jyutping: "luk6 sap6 man1, ji1 gaa1 zik1 hak1 soeng5", meaning: "60 dollars, coming right up!" },
+          { speaker: "B", text: "唔該晒！", jyutping: "m4 goi1 saai3", meaning: "Thank you very much!" }
+        ]
+      }
+    };
+
+    const topics = Object.keys(lessons);
+    let currentTopic = topics[0];
+    let index = 0;
+
+    function cleanText(str) {
+      return str.replace(/[。，！？、,!?\s]/g, "").replace(/60/g, "六十");
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      topics.forEach(topic => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (topic === currentTopic ? " active" : "");
+        btn.textContent = topic;
+        btn.onclick = () => { currentTopic = topic; index = 0; renderTabs(); render(); };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const lesson = lessons[currentTopic];
+      const item = lesson.lines[index];
+
+      const slideImg = document.getElementById("topicSlide");
+      slideImg.style.display = "block";
+      slideImg.src = lesson.image;
+
+      document.getElementById("speaker").textContent = `Speaker ${item.speaker}`;
+      document.getElementById("progress").textContent = `Line ${index + 1} of ${lesson.lines.length}`;
+      document.getElementById("phrase").textContent = item.text;
+      document.getElementById("jyutping").textContent = item.jyutping;
+      document.getElementById("meaning").textContent = item.meaning;
+      document.getElementById("result").textContent = 'Tap "Practice Speaking" and read the line aloud.';
+    }
+
+    function speakPhrase() {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(lessons[currentTopic].lines[index].text);
+      utter.lang = "zh-HK";
+      utter.rate = 0.85;
+      speechSynthesis.speak(utter);
+    }
+
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        document.getElementById("result").textContent = "Speech recognition requires Google Chrome or Microsoft Edge.";
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "zh-HK";
+      recognition.interimResults = false;
+
+      const micBtn = document.getElementById("micBtn");
+      micBtn.classList.add("recording");
+      micBtn.textContent = "Listening...";
+
+      recognition.onresult = (event) => {
+        const rawSpoken = event.results[0][0].transcript;
+        const target = lessons[currentTopic].lines[index].text;
+        const resultEl = document.getElementById("result");
+
+        if (cleanText(rawSpoken) === cleanText(target)) {
+          resultEl.innerHTML = `✅ <strong>Spot on!</strong> Heard: ${rawSpoken}`;
+        } else {
+          resultEl.innerHTML = `⚠️ <strong>Keep practicing!</strong><br>Heard: "${rawSpoken}"`;
+        }
+      };
+
+      recognition.onerror = (e) => {
+        document.getElementById("result").textContent = `Mic error: ${e.error}. Please allow microphone access.`;
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎤 Practice Speaking";
+      };
+
+      recognition.start();
+    }
+
+    function nextLine() {
